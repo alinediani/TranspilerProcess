@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "TranspilerProcess": {
+      "commandName": "Project",
+      "commandLineArgs": "path=\"../scripts/main.lua\" out=\"../scripts/dockerfile\""
+    }
+  }
+}

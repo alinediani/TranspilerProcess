@@ -1,0 +1,50 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir requests
+
+ENV BACKEND_1=http://backend1:8080
+ENV BACKEND_2=http://backend2:8080
+
+RUN echo '
+import os
+import requests
+import time
+import subprocess
+
+backends = [
+    os.getenv("BACKEND_1"),
+    os.getenv("BACKEND_2")
+]
+
+def measure_latency(url):
+    try:
+        start = time.time()
+        requests.get(url, timeout=2)
+        return time.time() - start
+    except:
+        return float("inf")
+
+latencies = {}
+
+for backend in backends:
+    latencies[backend] = measure_latency(backend)
+
+best_backend = min(latencies, key=latencies.get)
+
+print(f"[INFO] Selected backend: {best_backend}")
+
+# Exemplo: exporta variável
+os.environ["SELECTED_BACKEND"] = best_backend
+
+# Aqui você iniciaria sua aplicação real
+# Exemplo fictício:
+print("[INFO] Starting application with selected backend...")
+
+# Simulação de app rodando
+while True:
+    time.sleep(10)
+' > /app/start.py
+
+ENTRYPOINT ["python", "/app/start.py"]

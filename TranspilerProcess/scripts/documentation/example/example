@@ -1,0 +1,15 @@
+ARG BASE_IMAGE=ubuntu:22.04
+FROM ${BASE_IMAGE}
+LABEL maintainer="you@example.com"
+ENV APP_ENV=production
+WORKDIR /app
+COPY . /app
+RUN apt update && \
+    apt install -y curl && \
+    useradd -m appuser && \
+    chown -R appuser:appuser /app && \
+    rm -rf /var/lib/apt/lists/*
+EXPOSE 8080
+USER appuser
+ENTRYPOINT ["curl"]
+CMD ["--version"]
