@@ -1,0 +1,31 @@
+FROM ubuntu:22.04
+
+LABEL maintainer="you@example.com"
+
+# Parâmetros de build
+ARG APP_ENV=production
+ARG BACKEND_URL=google.com
+ARG USER_NAME=appuser
+
+# Variáveis de ambiente baseadas nos ARGs
+ENV APP_ENV=${APP_ENV} \
+    BACKEND_URL=${BACKEND_URL}
+
+WORKDIR /app
+
+COPY . /app
+
+RUN apt-get update && \
+    apt-get install -y curl git vim htop && \
+    useradd -m ${USER_NAME} && \
+    chown -R ${USER_NAME}:${USER_NAME} /app && \
+    rm -rf /var/lib/apt/lists/*
+
+EXPOSE 8080
+EXPOSE 9090
+EXPOSE 3000
+
+USER ${USER_NAME}
+
+ENTRYPOINT ["curl"]
+CMD ["--version"]

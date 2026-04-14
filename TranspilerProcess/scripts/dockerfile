@@ -4,10 +4,11 @@ ENV APP_ENV=production \
 BACKEND_URL=google.com
 WORKDIR /app
 COPY . /app
-RUN apt update && \
-    apt install -y curl && \
-    rm -rf /var/lib/apt/lists/* && apt install -y git vim htop && useradd -m appuser && chown -R appuser:appuser /app
-
+RUN apt-get update && \
+    apt-get install -y curl git vim htop && \
+    useradd -m appuser && \
+    chown -R appuser:appuser /app && \
+    rm -rf /var/lib/apt/lists/*
 EXPOSE 8080
 EXPOSE 9090
 EXPOSE 3000

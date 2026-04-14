@@ -1,0 +1,52 @@
+FROM ubuntu:22.04
+
+WORKDIR /app
+
+RUN apt-get update && \
+    apt-get install -y curl git vim htop python3 python3-pip && \
+    useradd -m appuser && \
+    chown -R appuser:appuser /app && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN pip3 install --no-cache-dir requests
+
+ENV BACKEND_1=http://backend1:8080
+ENV BACKEND_2=http://backend2:8080
+
+RUN cat << 'PYEOF' > /app/start.py
+import os
+import requests
+import time
+
+backends = [
+    os.getenv("BACKEND_1"),
+    os.getenv("BACKEND_2")
+]
+
+def measure_latency(url):
+    try:
+        start = time.time()
+        requests.get(url, timeout=2)
+        return time.time() - start
+    except:
+        return float("inf")
+
+latencies = {}
+
+for backend in backends:
+    latencies[backend] = measure_latency(backend)
+
+best_backend = min(latencies, key=latencies.get)
+
+print(f"[INFO] Selected backend: {best_backend}")
+
+os.environ["SELECTED_BACKEND"] = best_backend
+
+print("[INFO] Starting application with selected backend...")
+
+while True:
+    time.sleep(10)
+PYEOF
+
+USER appuser
+ENTRYPOINT ["python3", "/app/start.py"]
